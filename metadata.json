@@ -1,0 +1,8 @@
+{
+  "name": "Remix EUROLYA — Soins du visage minimalistes",
+  "description": "متجر EUROLYA للعناية اليومية بالبشرة في المغرب: 6 مستحضرات أصلية مع توصيل سريع لجميع المدن ومجاني ابتداءً من 490 د.م.",
+  "requestFramePermissions": [],
+  "majorCapabilities": [
+    "MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"
+  ]
+}

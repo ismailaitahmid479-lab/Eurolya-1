@@ -1,0 +1,65 @@
+{
+  "gel-riz-brun": [
+    "/src/assets/real-products/gel-riz-brun-1.webp",
+    "/src/assets/real-products/gel-riz-brun-2.webp",
+    "/src/assets/real-products/gel-riz-brun-3.webp",
+    "/src/assets/real-products/gel-riz-brun-4.webp",
+    "/src/assets/real-products/gel-riz-brun-5.webp",
+    "/src/assets/real-products/gel-riz-brun-6.webp",
+    "/src/assets/real-products/gel-riz-brun-7.webp",
+    "/src/assets/real-products/gel-riz-brun-8.webp",
+    "/src/assets/real-products/gel-riz-brun-9.webp"
+  ],
+  "serum-retinal": [
+    "/src/assets/real-products/serum-retinal-1.webp",
+    "/src/assets/real-products/serum-retinal-2.webp",
+    "/src/assets/real-products/serum-retinal-3.webp",
+    "/src/assets/real-products/serum-retinal-4.webp",
+    "/src/assets/real-products/serum-retinal-5.webp",
+    "/src/assets/real-products/serum-retinal-6.webp",
+    "/src/assets/real-products/serum-retinal-7.webp",
+    "/src/assets/real-products/serum-retinal-8.webp"
+  ],
+  "serum-retinol": [
+    "/src/assets/real-products/serum-retinol-1.webp",
+    "/src/assets/real-products/serum-retinol-2.webp",
+    "/src/assets/real-products/serum-retinol-3.webp",
+    "/src/assets/real-products/serum-retinol-4.webp",
+    "/src/assets/real-products/serum-retinol-5.webp",
+    "/src/assets/real-products/serum-retinol-6.webp"
+  ],
+  "masque-collagene": [
+    "/src/assets/real-products/masque-collagene-1.webp",
+    "/src/assets/real-products/masque-collagene-3.webp",
+    "/src/assets/real-products/masque-collagene-4.webp",
+    "/src/assets/real-products/masque-collagene-5.webp",
+    "/src/assets/real-products/masque-collagene-6.webp"
+  ],
+  "creme-eclat": [
+    "/src/assets/real-products/creme-eclat-1.webp",
+    "/src/assets/real-products/creme-eclat-2.jpg",
+    "/src/assets/real-products/creme-eclat-3.webp",
+    "/src/assets/real-products/creme-eclat-4.webp",
+    "/src/assets/real-products/creme-eclat-5.webp",
+    "/src/assets/real-products/creme-eclat-6.webp",
+    "/src/assets/real-products/creme-eclat-7.webp",
+    "/src/assets/real-products/creme-eclat-8.webp",
+    "/src/assets/real-products/creme-eclat-9.webp",
+    "/src/assets/real-products/creme-eclat-10.webp",
+    "/src/assets/real-products/creme-eclat-11.png",
+    "/src/assets/real-products/creme-eclat-12.png",
+    "/src/assets/real-products/creme-eclat-13.jpg"
+  ],
+  "baume-pdrn": [
+    "/src/assets/real-products/baume-pdrn-1.webp",
+    "/src/assets/real-products/baume-pdrn-2.webp",
+    "/src/assets/real-products/baume-pdrn-3.webp",
+    "/src/assets/real-products/baume-pdrn-4.webp",
+    "/src/assets/real-products/baume-pdrn-5.webp",
+    "/src/assets/real-products/baume-pdrn-6.webp",
+    "/src/assets/real-products/baume-pdrn-7.webp",
+    "/src/assets/real-products/baume-pdrn-8.png",
+    "/src/assets/real-products/baume-pdrn-9.png",
+    "/src/assets/real-products/baume-pdrn-10.png"
+  ]
+}

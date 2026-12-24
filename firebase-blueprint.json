@@ -1,0 +1,146 @@
+{
+  "entities": {
+    "Order": {
+      "title": "Order",
+      "description": "Customer online order record with shipping details, line-item summary, authoritative EUR totals, Stripe session reference, and fulfillment status.",
+      "type": "object",
+      "properties": {
+        "orderRef": {
+          "type": "string",
+          "minLength": 7,
+          "maxLength": 24,
+          "pattern": "^EU-[0-9]{4,10}$",
+          "description": "Human-readable EUROLYA order reference."
+        },
+        "ownerUid": {
+          "type": "string",
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_-]*$",
+          "description": "Authenticated customer UID when signed in, or empty string for guest checkout."
+        },
+        "customerName": {
+          "type": "string",
+          "minLength": 2,
+          "maxLength": 120,
+          "description": "Customer full name for shipping."
+        },
+        "customerEmail": {
+          "type": "string",
+          "format": "email",
+          "maxLength": 160,
+          "description": "Optional customer email address (empty string when omitted in simplified checkout)."
+        },
+        "phone": {
+          "type": "string",
+          "minLength": 6,
+          "maxLength": 32,
+          "description": "Customer phone number for delivery carrier."
+        },
+        "address": {
+          "type": "string",
+          "maxLength": 240,
+          "description": "Optional street shipping address (empty string when omitted in simplified checkout)."
+        },
+        "postalCode": {
+          "type": "string",
+          "maxLength": 20,
+          "description": "Optional shipping postal code (empty string when omitted in simplified checkout)."
+        },
+        "city": {
+          "type": "string",
+          "minLength": 2,
+          "maxLength": 100,
+          "description": "Shipping city."
+        },
+        "country": {
+          "type": "string",
+          "minLength": 2,
+          "maxLength": 60,
+          "description": "Shipping country."
+        },
+        "items": {
+          "type": "array",
+          "description": "Bounded array (1..20) of ordered product snapshots."
+        },
+        "itemsSummary": {
+          "type": "string",
+          "minLength": 3,
+          "maxLength": 600,
+          "description": "Readable single-line summary of ordered products and quantities."
+        },
+        "subtotalCents": {
+          "type": "integer",
+          "description": "Order subtotal in EUR cents."
+        },
+        "shippingCents": {
+          "type": "integer",
+          "description": "Shipping fee in EUR cents."
+        },
+        "totalCents": {
+          "type": "integer",
+          "description": "Total order amount in EUR cents (subtotalCents + shippingCents)."
+        },
+        "currency": {
+          "type": "string",
+          "enum": ["MAD", "EUR"],
+          "description": "Currency code (MAD default, EUR supported for legacy orders)."
+        },
+        "paymentMethod": {
+          "type": "string",
+          "enum": ["cod", "stripe"],
+          "description": "Payment method selected (Cash on Delivery or Stripe)."
+        },
+        "stripeSessionId": {
+          "type": "string",
+          "maxLength": 200,
+          "description": "Stripe Checkout Session ID linked to this order."
+        },
+        "status": {
+          "type": "string",
+          "enum": ["pending", "paid", "shipped", "delivered", "cancelled"],
+          "description": "Order payment and fulfillment lifecycle status."
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp when order was created."
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp when order was last updated."
+        }
+      },
+      "required": [
+        "orderRef",
+        "ownerUid",
+        "customerName",
+        "customerEmail",
+        "phone",
+        "address",
+        "postalCode",
+        "city",
+        "country",
+        "items",
+        "itemsSummary",
+        "subtotalCents",
+        "shippingCents",
+        "totalCents",
+        "currency",
+        "paymentMethod",
+        "stripeSessionId",
+        "status",
+        "createdAt",
+        "updatedAt"
+      ]
+    }
+  },
+  "firestore": {
+    "/orders/{orderId}": {
+      "schema": {
+        "$ref": "#/entities/Order"
+      },
+      "description": "EUROLYA customer orders. Strictly private reads/lists/updates restricted to verified store admin (and own orders when signed in)."
+    }
+  }
+}

@@ -1,0 +1,122 @@
+rules_version = '2';
+
+service cloud.firestore {
+  match /databases/{database}/documents {
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    function isValidId(id) {
+      return id is string && id.size() >= 1 && id.size() <= 128 && id.matches('^[a-zA-Z0-9_\\-]+$');
+    }
+
+    function incoming() {
+      return request.resource.data;
+    }
+
+    function existing() {
+      return resource.data;
+    }
+
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function isVerifiedUser() {
+      return isSignedIn() && request.auth.token.email_verified == true;
+    }
+
+    function isAdmin() {
+      return isVerifiedUser() && request.auth.token.email == 'ismailaitahmid479@gmail.com';
+    }
+
+    function isOrderOwner() {
+      return isVerifiedUser() && existing().ownerUid != '' && existing().ownerUid == request.auth.uid;
+    }
+
+    function isValidOptionalEmail(email) {
+      return email is string &&
+        email.size() <= 160 &&
+        (email == '' || (email.size() >= 5 && email.matches('^[^@\\s]+@[^@\\s]+\\.[^@\\s]+$')));
+    }
+
+    function isValidOrderStatus(status) {
+      return status is string && status in ['pending', 'paid', 'shipped', 'delivered', 'cancelled'];
+    }
+
+    function isValidOrderItem(item) {
+      return item is map &&
+        item.keys().hasAll(['id', 'name', 'quantity', 'unitPriceCents']) &&
+        item.keys().hasOnly(['id', 'name', 'quantity', 'unitPriceCents']) &&
+        item.id is string && item.id.size() >= 1 && item.id.size() <= 80 &&
+        item.name is string && item.name.size() >= 1 && item.name.size() <= 140 &&
+        item.quantity is int && item.quantity >= 1 && item.quantity <= 20 &&
+        item.unitPriceCents is int && item.unitPriceCents >= 1 && item.unitPriceCents <= 500000;
+    }
+
+    function isValidOrder(data) {
+      return data.keys().hasAll([
+          'orderRef', 'ownerUid', 'customerName', 'customerEmail', 'phone',
+          'address', 'postalCode', 'city', 'country', 'items', 'itemsSummary',
+          'subtotalCents', 'shippingCents', 'totalCents', 'currency',
+          'paymentMethod', 'stripeSessionId', 'status', 'createdAt', 'updatedAt'
+        ]) &&
+        data.keys().hasOnly([
+          'orderRef', 'ownerUid', 'customerName', 'customerEmail', 'phone',
+          'address', 'postalCode', 'city', 'country', 'items', 'itemsSummary',
+          'subtotalCents', 'shippingCents', 'totalCents', 'currency',
+          'paymentMethod', 'stripeSessionId', 'status', 'createdAt', 'updatedAt'
+        ]) &&
+        data.orderRef is string && data.orderRef.size() >= 7 && data.orderRef.size() <= 24 && data.orderRef.matches('^EU-[0-9]{4,10}$') &&
+        data.ownerUid is string && data.ownerUid.size() <= 128 && data.ownerUid.matches('^[a-zA-Z0-9_\\-]*$') &&
+        data.customerName is string && data.customerName.size() >= 2 && data.customerName.size() <= 120 &&
+        isValidOptionalEmail(data.customerEmail) &&
+        data.phone is string && data.phone.size() >= 6 && data.phone.size() <= 32 &&
+        data.address is string && data.address.size() <= 240 &&
+        data.postalCode is string && data.postalCode.size() <= 20 &&
+        data.city is string && data.city.size() >= 2 && data.city.size() <= 100 &&
+        data.country is string && data.country.size() >= 2 && data.country.size() <= 60 &&
+        data.items is list && data.items.size() >= 1 && data.items.size() <= 20 &&
+        isValidOrderItem(data.items[0]) &&
+        data.itemsSummary is string && data.itemsSummary.size() >= 3 && data.itemsSummary.size() <= 600 &&
+        data.subtotalCents is int && data.subtotalCents > 0 && data.subtotalCents <= 5000000 &&
+        data.shippingCents is int && data.shippingCents >= 0 && data.shippingCents <= 50000 &&
+        data.totalCents is int && data.totalCents == data.subtotalCents + data.shippingCents &&
+        data.currency in ['MAD', 'EUR'] &&
+        data.paymentMethod in ['cod', 'stripe'] &&
+        data.stripeSessionId is string && data.stripeSessionId.size() <= 200 &&
+        isValidOrderStatus(data.status) &&
+        data.createdAt is timestamp &&
+        data.updatedAt is timestamp;
+    }
+
+    match /orders/{orderId} {
+      allow get: if isValidId(orderId) && (isAdmin() || isOrderOwner());
+      allow list: if isAdmin() || (isVerifiedUser() && resource.data.ownerUid == request.auth.uid && resource.data.ownerUid != '');
+
+      allow create: if isValidId(orderId) &&
+        isValidOrder(incoming()) &&
+        incoming().status == 'pending' &&
+        incoming().createdAt == request.time &&
+        incoming().updatedAt == request.time &&
+        (
+          (!isSignedIn() && incoming().ownerUid == '') ||
+          (isVerifiedUser() && incoming().ownerUid == request.auth.uid)
+        );
+
+      allow update: if isValidId(orderId) &&
+        isAdmin() &&
+        isValidOrder(incoming()) &&
+        incoming().createdAt == existing().createdAt &&
+        incoming().orderRef == existing().orderRef &&
+        incoming().ownerUid == existing().ownerUid &&
+        incoming().updatedAt == request.time &&
+        (
+          (incoming().diff(existing()).affectedKeys().hasOnly(['status', 'updatedAt'])) ||
+          (incoming().diff(existing()).affectedKeys().hasOnly(['stripeSessionId', 'status', 'updatedAt']))
+        );
+
+      allow delete: if isValidId(orderId) && isAdmin();
+    }
+  }
+}
