@@ -1,8 +1,11 @@
 import { useEffect, useState } from 'react';
+import { MessageCircle } from 'lucide-react';
 import {
   EurolyaProduct,
   PRODUCTS,
   ProductCategory,
+  WHATSAPP_DISPLAY,
+  WHATSAPP_NUMBER,
 } from './data/eurolyaData';
 import { Header } from './components/Header';
 import { HeroSection } from './components/HeroSection';
@@ -230,6 +233,20 @@ export default function App() {
           title={legalTitle}
           onClose={() => setLegalTitle(null)}
         />
+
+        <a
+          href={`https://wa.me/${WHATSAPP_NUMBER}`}
+          target="_blank"
+          rel="noopener noreferrer"
+          aria-label={`تواصلي معنا عبر واتساب ${WHATSAPP_DISPLAY}`}
+          title={`واتساب: ${WHATSAPP_DISPLAY}`}
+          className="fixed bottom-5 start-5 z-40 inline-flex items-center gap-2 rounded-full bg-[#15803D] hover:bg-[#166534] text-white shadow-lg px-4 py-3 text-xs font-semibold transition-transform hover:scale-105"
+        >
+          <MessageCircle className="w-4 h-4 shrink-0" aria-hidden="true" />
+          <span className="hidden sm:inline" dir="ltr">
+            {WHATSAPP_DISPLAY}
+          </span>
+        </a>
       </div>
     </ErrorBoundary>
   );

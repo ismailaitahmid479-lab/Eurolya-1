@@ -55,6 +55,16 @@ export function Footer({ onOpenAdmin, onOpenLegal }: FooterProps) {
                 </a>
               </p>
               <p>
+                الهاتف:{' '}
+                <a
+                  href={`tel:+${WHATSAPP_NUMBER}`}
+                  dir="ltr"
+                  className="inline-block underline underline-offset-4 hover:text-white"
+                >
+                  {WHATSAPP_DISPLAY}
+                </a>
+              </p>
+              <p>
                 واتساب:{' '}
                 <a
                   href={`https://wa.me/${WHATSAPP_NUMBER}`}

@@ -1,6 +1,11 @@
 import { useState } from 'react';
 import { ChevronDown, PackageSearch } from 'lucide-react';
-import { FAQ_ITEMS, SUPPORT_EMAIL } from '../data/eurolyaData';
+import {
+  FAQ_ITEMS,
+  SUPPORT_EMAIL,
+  WHATSAPP_DISPLAY,
+  WHATSAPP_NUMBER,
+} from '../data/eurolyaData';
 
 export function FaqAndTracking() {
   const [openId, setOpenId] = useState<string>(FAQ_ITEMS[0].id);
@@ -142,17 +147,30 @@ export function FaqAndTracking() {
                 </p>
               )}
 
-              <p className="mt-5 pt-5 border-t border-[#EBDCD9] text-xs text-[#6E545A]">
-                لديك سؤال مستعجل؟ راسلينا على{' '}
-                <a
-                  href={`mailto:${SUPPORT_EMAIL}`}
-                  dir="ltr"
-                  className="inline-block text-[#24161A] font-medium underline underline-offset-2 hover:text-[#8E3B56]"
-                >
-                  {SUPPORT_EMAIL}
-                </a>
-                .
-              </p>
+              <div className="mt-5 pt-5 border-t border-[#EBDCD9] text-xs text-[#6E545A] space-y-1.5">
+                <p>
+                  لديك سؤال مستعجل؟ راسلينا على{' '}
+                  <a
+                    href={`mailto:${SUPPORT_EMAIL}`}
+                    dir="ltr"
+                    className="inline-block text-[#24161A] font-medium underline underline-offset-2 hover:text-[#8E3B56]"
+                  >
+                    {SUPPORT_EMAIL}
+                  </a>
+                </p>
+                <p>
+                  أو عبر الهاتف / واتساب:{' '}
+                  <a
+                    href={`https://wa.me/${WHATSAPP_NUMBER}`}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    dir="ltr"
+                    className="inline-block text-[#24161A] font-medium underline underline-offset-2 hover:text-[#8E3B56]"
+                  >
+                    {WHATSAPP_DISPLAY}
+                  </a>
+                </p>
+              </div>
             </div>
           </div>
         </div>
