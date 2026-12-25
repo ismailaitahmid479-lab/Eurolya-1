@@ -1,5 +1,10 @@
 import { useState } from 'react';
-import { COMPANY_NAME, SUPPORT_EMAIL } from '../data/eurolyaData';
+import {
+  COMPANY_NAME,
+  SUPPORT_EMAIL,
+  WHATSAPP_DISPLAY,
+  WHATSAPP_NUMBER,
+} from '../data/eurolyaData';
 
 interface FooterProps {
   onOpenAdmin: () => void;
@@ -38,16 +43,30 @@ export function Footer({ onOpenAdmin, onOpenLegal }: FooterProps) {
               ستة مستحضرات للعناية بالبشرة مختارة بعناية لروتين يومي بسيط وواضح ولطيف على
               بشرتك.
             </p>
-            <p className="text-xs text-white/75">
-              خدمة الزبناء:{' '}
-              <a
-                href={`mailto:${SUPPORT_EMAIL}`}
-                dir="ltr"
-                className="inline-block underline underline-offset-4 hover:text-white"
-              >
-                {SUPPORT_EMAIL}
-              </a>
-            </p>
+            <div className="space-y-1.5 text-xs text-white/75">
+              <p>
+                خدمة الزبناء:{' '}
+                <a
+                  href={`mailto:${SUPPORT_EMAIL}`}
+                  dir="ltr"
+                  className="inline-block underline underline-offset-4 hover:text-white"
+                >
+                  {SUPPORT_EMAIL}
+                </a>
+              </p>
+              <p>
+                واتساب:{' '}
+                <a
+                  href={`https://wa.me/${WHATSAPP_NUMBER}`}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  dir="ltr"
+                  className="inline-block underline underline-offset-4 hover:text-white"
+                >
+                  {WHATSAPP_DISPLAY}
+                </a>
+              </p>
+            </div>
           </div>
 
           <div className="lg:col-span-2 space-y-3">

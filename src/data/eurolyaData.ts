@@ -50,6 +50,8 @@ export interface FaqItem {
 export const FREE_SHIPPING_THRESHOLD = 490;
 export const STANDARD_SHIPPING_COST = 39;
 export const SUPPORT_EMAIL = 'bonjour@eurolya.com';
+export const WHATSAPP_NUMBER = '212629294611';
+export const WHATSAPP_DISPLAY = '+212 629-294611';
 export const COMPANY_NAME = 'EUROLYA المغرب';
 export const COMPANY_CITY = 'الدار البيضاء';
 export const COMPANY_ADDRESS = 'الدار البيضاء، المملكة المغربية';
@@ -58,6 +60,43 @@ export const FOUNDER_ROLE = 'مؤسسة EUROLYA · الدار البيضاء';
 
 export const formatPrice = (amount: number): string =>
   `${Math.round(amount)} د.م.`;
+
+export interface WhatsAppOrderPayload {
+  orderRef?: string;
+  customerName?: string;
+  phone?: string;
+  city?: string;
+  items: { name: string; quantity: number; lineTotal: number }[];
+  shippingCost: number;
+  total: number;
+}
+
+export const buildWhatsAppOrderUrl = (payload: WhatsAppOrderPayload): string => {
+  const lines: string[] = [
+    payload.orderRef
+      ? `مرحباً EUROLYA، أريد تأكيد طلبي رقم ${payload.orderRef}:`
+      : 'مرحباً EUROLYA، أريد تقديم طلب جديد:',
+  ];
+  if (payload.customerName?.trim()) {
+    lines.push(`الاسم: ${payload.customerName.trim()}`);
+  }
+  if (payload.phone?.trim()) {
+    lines.push(`الهاتف: ${payload.phone.trim()}`);
+  }
+  if (payload.city?.trim()) {
+    lines.push(`المدينة: ${payload.city.trim()}`);
+  }
+  lines.push('', 'المنتجات:');
+  for (const item of payload.items) {
+    lines.push(`- ${item.name} × ${item.quantity} (${formatPrice(item.lineTotal)})`);
+  }
+  lines.push(
+    '',
+    `التوصيل: ${payload.shippingCost === 0 ? 'مجاني' : formatPrice(payload.shippingCost)}`,
+    `المجموع عند الاستلام: ${formatPrice(payload.total)}`,
+  );
+  return `https://wa.me/${WHATSAPP_NUMBER}?text=${encodeURIComponent(lines.join('\n'))}`;
+};
 
 export const formatEuro = formatPrice;
 

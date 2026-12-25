@@ -5,6 +5,7 @@ import {
   CheckCircle2,
   CreditCard,
   Loader2,
+  MessageCircle,
   Minus,
   Plus,
   ShoppingBag,
@@ -15,6 +16,7 @@ import {
   EurolyaProduct,
   FREE_SHIPPING_THRESHOLD,
   STANDARD_SHIPPING_COST,
+  buildWhatsAppOrderUrl,
   formatPrice,
 } from '../data/eurolyaData';
 import { savePendingOrder } from '../lib/orders';
@@ -52,6 +54,7 @@ export function CartDrawer({
   const [step, setStep] = useState<'cart' | 'checkout' | 'confirmed'>('cart');
   const [orderRef, setOrderRef] = useState('');
   const [confirmationMessage, setConfirmationMessage] = useState('');
+  const [confirmedWhatsAppUrl, setConfirmedWhatsAppUrl] = useState('');
   const [submitting, setSubmitting] = useState(false);
   const [paymentMethod, setPaymentMethod] = useState<'cod' | 'stripe'>('cod');
   const [stripeUnconfigured, setStripeUnconfigured] = useState(false);
@@ -79,6 +82,7 @@ export function CartDrawer({
     if (!isOpen) {
       if (step === 'confirmed') {
         setStep('cart');
+        setConfirmedWhatsAppUrl('');
         onClearExternalNotice?.();
       }
       return;
@@ -148,7 +152,22 @@ export function CartDrawer({
         stripeSessionId: '',
       });
 
+      const whatsappUrl = buildWhatsAppOrderUrl({
+        orderRef: newRef,
+        customerName: formData.fullName,
+        phone: formData.phone,
+        city: formData.city,
+        items: items.map((item) => ({
+          name: `${item.product.brand} — ${item.product.name}`,
+          quantity: item.quantity,
+          lineTotal: item.product.price * item.quantity,
+        })),
+        shippingCost,
+        total,
+      });
+
       setOrderRef(newRef);
+      setConfirmedWhatsAppUrl(whatsappUrl);
       setConfirmationMessage(
         `تم تسجيل طلبك رقم ${newRef} بنجاح (الدفع عند الاستلام). المبلغ المطلوب عند التسليم: ${formatPrice(total)}. سنتواصل معك هاتفياً عبر ${formData.phone} لتأكيد الإرسال.`,
       );
@@ -271,7 +290,22 @@ export function CartDrawer({
         stripeSessionId: '',
       });
 
+      const whatsappUrl = buildWhatsAppOrderUrl({
+        orderRef: newRef,
+        customerName: formData.fullName,
+        phone: formData.phone,
+        city: formData.city,
+        items: items.map((item) => ({
+          name: `${item.product.brand} — ${item.product.name}`,
+          quantity: item.quantity,
+          lineTotal: item.product.price * item.quantity,
+        })),
+        shippingCost,
+        total,
+      });
+
       setOrderRef(newRef);
+      setConfirmedWhatsAppUrl(whatsappUrl);
       setConfirmationMessage(
         `تم تسجيل طلبك رقم ${newRef} بنجاح (الدفع عند الاستلام). المبلغ المطلوب عند التسليم: ${formatPrice(total)}. سنتواصل معك هاتفياً عبر ${formData.phone} لتأكيد الإرسال.`,
       );
@@ -627,6 +661,27 @@ export function CartDrawer({
                 </button>
               )}
 
+              <a
+                href={buildWhatsAppOrderUrl({
+                  customerName: formData.fullName,
+                  phone: formData.phone,
+                  city: formData.city,
+                  items: items.map((item) => ({
+                    name: `${item.product.brand} — ${item.product.name}`,
+                    quantity: item.quantity,
+                    lineTotal: item.product.price * item.quantity,
+                  })),
+                  shippingCost,
+                  total,
+                })}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="w-full inline-flex items-center justify-center gap-2 py-2.5 px-4 text-xs font-semibold text-[#166534] bg-[#F0FDF4] hover:bg-[#DCFCE7] border border-[#BBF7D0] rounded-md transition-colors"
+              >
+                <MessageCircle className="w-4 h-4" aria-hidden="true" />
+                <span>أو أرسلي الطلب مباشرة عبر واتساب</span>
+              </a>
+
               <button
                 type="button"
                 onClick={() => setStep('cart')}
@@ -656,13 +711,26 @@ export function CartDrawer({
             <p className="mt-3 text-sm leading-relaxed text-[#6E545A] max-w-xs">
               {confirmationMessage || 'شكراً لطلبك. يقوم فريقنا بتجهيز طلبيتك.'}
             </p>
-            <button
-              type="button"
-              onClick={onClose}
-              className="mt-7 px-6 py-2.5 text-sm font-semibold text-white bg-[#8E3B56] hover:bg-[#722D44] rounded-md transition-colors"
-            >
-              العودة إلى المتجر
-            </button>
+            <div className="mt-7 w-full max-w-xs flex flex-col gap-2.5">
+              {confirmedWhatsAppUrl && (
+                <a
+                  href={confirmedWhatsAppUrl}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="w-full inline-flex items-center justify-center gap-2 px-5 py-3 text-sm font-semibold text-white bg-[#15803D] hover:bg-[#166534] rounded-md transition-colors"
+                >
+                  <MessageCircle className="w-4 h-4" aria-hidden="true" />
+                  <span>أرسلي تفاصيل الطلب عبر واتساب</span>
+                </a>
+              )}
+              <button
+                type="button"
+                onClick={onClose}
+                className="w-full px-6 py-2.5 text-sm font-semibold text-white bg-[#8E3B56] hover:bg-[#722D44] rounded-md transition-colors"
+              >
+                العودة إلى المتجر
+              </button>
+            </div>
           </div>
         )}
       </aside>
