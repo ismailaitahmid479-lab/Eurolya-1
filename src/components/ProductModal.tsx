@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react';
-import { ChevronLeft, ChevronRight, Minus, Plus, X } from 'lucide-react';
+import { Check, ChevronLeft, ChevronRight, Link2, Minus, Plus, X } from 'lucide-react';
 import { EurolyaProduct, formatPrice } from '../data/eurolyaData';
 
 interface ProductModalProps {
@@ -15,12 +15,14 @@ export function ProductModal({ product, onClose, onAddToCart }: ProductModalProp
   const [activeTab, setActiveTab] = useState<DetailTab>('bienfaits');
   const [activeImage, setActiveImage] = useState(0);
   const [imageError, setImageError] = useState(false);
+  const [linkCopied, setLinkCopied] = useState(false);
 
   useEffect(() => {
     setQuantity(1);
     setActiveTab('bienfaits');
     setActiveImage(0);
     setImageError(false);
+    setLinkCopied(false);
   }, [product?.id]);
 
   useEffect(() => {
@@ -50,6 +52,23 @@ export function ProductModal({ product, onClose, onAddToCart }: ProductModalProp
   const handleAdd = () => {
     onAddToCart(product, quantity);
     onClose();
+  };
+
+  const handleCopyLink = async () => {
+    const shareUrl = `${window.location.origin}${window.location.pathname}?product=${encodeURIComponent(product.id)}`;
+    try {
+      await navigator.clipboard.writeText(shareUrl);
+      setLinkCopied(true);
+    } catch {
+      const input = document.createElement('input');
+      input.value = shareUrl;
+      document.body.appendChild(input);
+      input.select();
+      document.execCommand('copy');
+      document.body.removeChild(input);
+      setLinkCopied(true);
+    }
+    window.setTimeout(() => setLinkCopied(false), 2500);
   };
 
   return (
@@ -240,6 +259,24 @@ export function ProductModal({ product, onClose, onAddToCart }: ProductModalProp
                 أضيفي للسلة · {formatPrice(product.price * quantity)}
               </button>
             </div>
+
+            <button
+              type="button"
+              onClick={() => void handleCopyLink()}
+              className="w-full inline-flex items-center justify-center gap-2 py-2 px-4 text-xs font-semibold text-[#24161A] bg-[#FCF7F6] hover:bg-[#F5ECEA] border border-[#EBDCD9] rounded-md transition-colors"
+            >
+              {linkCopied ? (
+                <>
+                  <Check className="w-3.5 h-3.5 text-[#15803D]" aria-hidden="true" />
+                  <span className="text-[#15803D]">تم نسخ رابط المنتج</span>
+                </>
+              ) : (
+                <>
+                  <Link2 className="w-3.5 h-3.5 text-[#6E545A]" aria-hidden="true" />
+                  <span>نسخ رابط المنتج (للإعلان أو المشاركة)</span>
+                </>
+              )}
+            </button>
 
             <p className="text-xs text-[#6E545A]">
               الدفع عند الاستلام · توصيل مجاني بالمغرب ابتداءً من 490 د.م. · إرجاع خلال 30 يوماً

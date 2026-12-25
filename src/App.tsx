@@ -69,6 +69,18 @@ export default function App() {
 
   useEffect(() => {
     const params = new URLSearchParams(window.location.search);
+    const productParam = params.get('product')?.trim().toLowerCase();
+    if (productParam) {
+      const matched = PRODUCTS.find(
+        (item) =>
+          item.id.toLowerCase() === productParam ||
+          item.handle.toLowerCase() === productParam,
+      );
+      if (matched) {
+        setSelectedProduct(matched);
+      }
+    }
+
     const status = params.get('checkout');
     const sessionId = params.get('session_id');
     const orderRef = params.get('order_ref') || '';
@@ -158,6 +170,35 @@ export default function App() {
     setCartItems((prev) => prev.filter((item) => item.product.id !== productId));
   };
 
+  const handleSelectProduct = (product: EurolyaProduct) => {
+    setSelectedProduct(product);
+    try {
+      const url = new URL(window.location.href);
+      url.searchParams.set('product', product.id);
+      window.history.replaceState({}, '', `${url.pathname}${url.search}${url.hash}`);
+    } catch {
+      // ignore history errors in restricted contexts
+    }
+  };
+
+  const handleCloseProduct = () => {
+    setSelectedProduct(null);
+    try {
+      const url = new URL(window.location.href);
+      if (url.searchParams.has('product')) {
+        url.searchParams.delete('product');
+        const nextSearch = url.searchParams.toString();
+        window.history.replaceState(
+          {},
+          '',
+          `${url.pathname}${nextSearch ? `?${nextSearch}` : ''}${url.hash}`,
+        );
+      }
+    } catch {
+      // ignore history errors in restricted contexts
+    }
+  };
+
   const handleClearCart = () => {
     setCartItems([]);
   };
@@ -173,14 +214,14 @@ export default function App() {
         <main className="flex-1">
           <HeroSection
             products={PRODUCTS}
-            onSelectProduct={setSelectedProduct}
+            onSelectProduct={handleSelectProduct}
           />
 
           <ProductGrid
             products={PRODUCTS}
             activeCategory={activeCategory}
             onCategoryChange={setActiveCategory}
-            onSelectProduct={setSelectedProduct}
+            onSelectProduct={handleSelectProduct}
             onAddToCart={(product) => {
               handleAddToCart(product, 1);
             }}
@@ -188,7 +229,7 @@ export default function App() {
 
           <VideoShowcase
             product={PRODUCTS.find((item) => item.id === 'creme-eclat')}
-            onSelectProduct={setSelectedProduct}
+            onSelectProduct={handleSelectProduct}
             onAddToCart={(product) => {
               handleAddToCart(product, 1);
             }}
@@ -206,7 +247,7 @@ export default function App() {
 
         <ProductModal
           product={selectedProduct}
-          onClose={() => setSelectedProduct(null)}
+          onClose={handleCloseProduct}
           onAddToCart={(product, qty) => {
             handleAddToCart(product, qty);
             setCartOpen(true);
